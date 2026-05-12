@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruleta de Premios - Golden Club</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top, rgba(255, 0, 200, 0.18), transparent 35%),
+        linear-gradient(180deg, #120012 0%, #050505 100%);
+      color: #2b1200;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at top, rgba(255, 0, 200, 0.15), transparent 30%),
+        radial-gradient(circle at bottom, rgba(255, 204, 0, 0.08), transparent 25%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      text-align: center;
+      padding: 24px 18px 40px;
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo {
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto 14px;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 0 18px rgba(255, 0, 255, 0.35));
+    }
+
+    h1 {
+      font-size: 2.1rem;
+      margin-bottom: 8px;
+      color: #ffd95e;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-shadow: 0 0 14px rgba(255, 0, 255, 0.45);
+    }
+
+    .subtitle {
+      margin-bottom: 22px;
+      color: #d4c6d8;
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+
+    .username {
+      width: 100%;
+      max-width: 320px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 22px;
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      background: #140814;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(255, 0, 255, 0.12);
+    }
+
+    .username::placeholder {
+      color: #95839b;
+    }
+
+    .attempt-note-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .attempt-note {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      color: #ffd700;
+      backdrop-filter: blur(6px);
+    }
+
+    .wheel-container {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      margin: auto;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 28px solid #ffd700;
+      z-index: 10;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+    }
+
+    .wheel {
+      background: #140814;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 10px solid #ffcc00;
+      position: relative;
+      overflow: hidden;
+      transition: transform 5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+      box-shadow: 0 0 25px rgba(255, 0, 255, 0.25), 0 0 15px rgba(255, 204, 0, 0.35);
+    }
+
+    .segment {
+      border: 2px solid rgba(255, 215, 0, 0.18);
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      transform-origin: 100% 100%;
+      clip-path: polygon(0 0, 100% 0, 100% 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .segment span {
+      width: 90px;
+      text-align: center;
+      line-height: 1;
+      position: absolute;
+      right: 18px;
+      top: 32px;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: white;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    button {
+      margin-top: 28px;
+      padding: 16px 34px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ffe27a 0%, #ffbf00 100%);
+      color: #2a1600;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 10px 30px rgba(255, 191, 0, 0.35);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    .result {
+      margin-top: 25px;
+      font-size: 1.5rem;
+      color: #ffd700;
+      font-weight: bold;
+      min-height: 40px;
+    }
+
+    .result span {
+      font-size: 1rem;
+      color: #ffffff;
+      font-weight: 400;
+      display: block;
+      margin-top: 8px;
+    }
+
+    .claim {
+      margin-top: 10px;
+      color: #ccc;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 500px) {
+      .wheel-container {
+        width: 280px;
+        height: 280px;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="container">
+    <img class="logo" src="logo.png" alt="Golden Club" />
+    <h1>RULETA DE PREMIOS</h1>
+    <div class="subtitle">Ingresa tu usuario, gira la ruleta y descubre que premio exclusivo te tocó.</div>
+
+    <input class="username" type="text" id="username" placeholder="Ingresa tu usuario o alias" />
+
+    <div class="attempt-note-wrap">
+      <div class="attempt-note">Un intento por dispositivo</div>
+    </div>
+
+    <div class="wheel-container">
+      <div class="pointer"></div>
+      <div class="wheel" id="wheel"></div>
+    </div>
+
+    <button id="spinBtn">GIRAR LA RULETA</button>
+
+    <div class="result" id="result"></div>
+    <div class="claim">Envia una captura de pantalla a tu cajero para reclamar tu premio exclusivo.</div>
+  </div>
+
+  <script>
+    const prizes = ["1000", "2000", "3000", "4000", "5000"];
+    const weightedPrizes = ["2000", "2000", "2000", "3000", "3000", "3000", "1000", "4000", "5000"];
+    const colors = ["#2a1b2f", "#b1007a", "#63137d", "#2a1b2f", "#63137d"];
+
+    const wheel = document.getElementById("wheel");
+    const result = document.getElementById("result");
+    const spinBtn = document.getElementById("spinBtn");
+    const usernameInput = document.getElementById("username");
+
+    const segmentAngle = 360 / prizes.length;
+
+    function buildWheel() {
+      wheel.innerHTML = "";
+
+      prizes.forEach((prize, i) => {
+        const segment = document.createElement("div");
+        segment.className = "segment";
+        segment.style.background = colors[i % colors.length];
+        segment.style.transform = `rotate(${i * segmentAngle}deg) skewY(${90 - segmentAngle}deg)`;
+
+        const text = document.createElement("span");
+        text.innerText = prize;
+        text.style.transform = `skewY(-${90 - segmentAngle}deg) rotate(${segmentAngle / 2}deg)`;
+        text.style.left = "52px";
+
+        segment.appendChild(text);
+        wheel.appendChild(segment);
+      });
+    }
+
+    function markAttemptUsed() {
+      localStorage.setItem("golden_spin_used", "true");
+      usernameInput.disabled = true;
+      spinBtn.innerText = "INTENTO UTILIZADO";
+      spinBtn.disabled = true;
+      spinBtn.style.opacity = "0.6";
+    }
+
+    function restoreAttemptState() {
+      if (localStorage.getItem("golden_spin_used")) {
+        markAttemptUsed();
+        result.textContent = "Este dispositivo ya utilizó su intento.";
+      }
+    }
+
+    let rotation = 0;
+    let spinning = false;
+
+    spinBtn.addEventListener("click", () => {
+      const username = usernameInput.value.trim();
+
+      if (!username) {
+        alert("Por favor, ingresa tu usuario para participar.");
+        return;
+      }
+
+      if (localStorage.getItem("golden_spin_used")) {
+        alert("Este dispositivo ya utilizó su intento disponible.");
+        return;
+      }
+
+      if (spinning) return;
+
+      spinning = true;
+      result.innerHTML = "";
+
+      const selectedPrize = weightedPrizes[Math.floor(Math.random() * weightedPrizes.length)];
+      const randomIndex = prizes.indexOf(selectedPrize);
+      const extraRotation = 3600;
+      const finalRotation = extraRotation + (360 - randomIndex * segmentAngle - segmentAngle / 2);
+
+      rotation += finalRotation;
+      wheel.style.transform = `rotate(${rotation}deg)`;
+
+      setTimeout(() => {
+        markAttemptUsed();
+        result.innerHTML = `${username.toUpperCase()} GANÓ ${prizes[randomIndex]}<span>Reclama tu premio comunicándote con tu cajero.</span>`;
+        spinning = false;
+      }, 5200);
+    });
+
+    buildWheel();
+    restoreAttemptState();
+  </script>
+</body>
+</html>
